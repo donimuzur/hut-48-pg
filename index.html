@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUT 48 Polowijo - Touchscreen</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background:black;
+    overflow:hidden;
+    color:white;
+}
+
+/* BACKGROUND */
+.bg {
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:url('background.png') center/cover no-repeat;
+    filter:brightness(0.6);
+}
+
+/* SCREEN */
+.screen {
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+/* LOGO */
+.logo {
+    width:300px;
+    margin-bottom:20px;
+}
+
+/* BUTTON */
+.btn {
+    padding:20px 40px;
+    margin:10px;
+    font-size:22px;
+    border-radius:15px;
+    border:none;
+    cursor:pointer;
+    width:300px;
+    transition:0.3s;
+}
+
+.btn:hover {
+    transform:scale(1.05);
+}
+
+.blue { background:#1e90ff; }
+.green { background:#2ecc71; }
+.orange { background:#ff7f00; }
+
+/* PANEL */
+.panel {
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.85);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    padding:40px;
+}
+
+/* BACK BUTTON */
+.back {
+    position:absolute;
+    top:20px;
+    left:20px;
+    font-size:20px;
+    padding:10px 20px;
+    background:white;
+    color:black;
+    border:none;
+    border-radius:10px;
+}
+
+/* IDLE */
+.idle {
+    position:absolute;
+    bottom:10px;
+    right:20px;
+    font-size:14px;
+    opacity:0.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<!-- HOME -->
+<div class="screen" id="home">
+    <img src="logo transparent.png" class="logo">
+
+    <h1>48 Tahun</h1>
+    <h2>PT Polowijo Gosari</h2>
+
+    <button class="btn blue" onclick="openPanel('industri')">🔵 Industri</button>
+    <button class="btn green" onclick="openPanel('pertanian')">🟢 Pertanian</button>
+    <button class="btn orange" onclick="openPanel('sda')">🟠 SDA</button>
+
+    <div class="idle">Sentuh layar untuk mulai</div>
+</div>
+
+<!-- PANEL -->
+<div class="panel" id="panel">
+    <button class="back" onclick="goHome()">← Kembali</button>
+    <h1 id="title"></h1>
+    <p id="desc" style="max-width:700px; font-size:20px;"></p>
+</div>
+
+<script>
+
+/* PANEL CONTENT */
+function openPanel(type) {
+    let title = "";
+    let desc = "";
+
+    if(type === "industri") {
+        title = "Industri";
+        desc = "Melambangkan profesionalisme, kekuatan produksi, dan teknologi modern perusahaan.";
+    }
+    if(type === "pertanian") {
+        title = "Pertanian";
+        desc = "Melambangkan pertumbuhan, kesuburan, dan akar agribisnis Polowijo.";
+    }
+    if(type === "sda") {
+        title = "Sumber Daya Alam";
+        desc = "Melambangkan sumber daya alam dan semangat pertumbuhan berkelanjutan.";
+    }
+
+    document.getElementById("title").innerText = title;
+    document.getElementById("desc").innerText = desc;
+
+    document.getElementById("panel").style.display = "flex";
+
+    gsap.from("#panel", {opacity:0, duration:0.5});
+}
+
+/* BACK */
+function goHome() {
+    document.getElementById("panel").style.display = "none";
+}
+
+/* IDLE TIMER (AUTO RESET) */
+let timer;
+
+function resetTimer() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+        goHome();
+    }, 20000); // 20 detik idle
+}
+
+document.addEventListener("touchstart", resetTimer);
+document.addEventListener("click", resetTimer);
+
+resetTimer();
+
+/* LOGO ANIMATION */
+gsap.from(".logo", {
+    scale:0.5,
+    opacity:0,
+    duration:1.5
+});
+</script>
+
+</body>
+</html>
