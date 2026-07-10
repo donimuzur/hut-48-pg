@@ -79,52 +79,39 @@
         button { flex: 1; padding: 14px 20px; font-size: 14px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
         .btn-add { background-color: var(--danger-color); color: white; }
         .btn-reset { background-color: #6c757d; color: white; }
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; padding: 10px 0; }
-        .box {
-            aspect-ratio: 1; background: #dee2e6; border-radius: 10px; display: flex; justify-content: center;
-            align-items: center; font-size: 26px; cursor: pointer; transition: all 0.2s; user-select: none;
-            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
-        }
-        .box:hover { transform: translateY(-2px); }
-        .box.has-star { background-color: #fff3b0; box-shadow: inset 0 -4px 0 rgba(255, 183, 3, 0.4); animation: pop 0.3s ease-in-out; }
-        .box.has-star::before { content: "⭐"; }
-        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
         
-        /* Gaya baru untuk Riwayat Catatan */
-        .history-section {
-            margin-top: 30px;
-            background: #fff0f0;
-            padding: 20px;
-            border-radius: 16px;
-            border: 1px solid #ffcccc;
-            text-align: left;
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 12px; padding: 10px 0; }
+        
+        /* Modifikasi Box agar mendukung fitur hover tooltip */
+        .box {
+            position: relative; aspect-ratio: 1; background: #dee2e6; border-radius: 12px; display: flex; 
+            justify-content: center; align-items: center; font-size: 20px; cursor: pointer; transition: all 0.2s; 
+            user-select: none; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15); color: #777; font-weight: bold;
         }
-        .history-section h3 {
-            margin-top: 0;
-            color: var(--danger-color);
-            font-size: 16px;
-            border-bottom: 2px solid #ffcccc;
-            padding-bottom: 5px;
-        }
-        .history-list {
-            list-style-type: none;
-            padding: 0;
-            margin: 0;
-            max-height: 150px;
-            overflow-y: auto;
-        }
-        .history-list li {
-            padding: 8px 0;
-            border-bottom: 1px dashed #ffdddd;
-            font-size: 14px;
-            color: #555;
-        }
-        .history-list li span {
-            font-weight: bold;
-            color: var(--danger-color);
-        }
+        .box:hover { transform: translateY(-2px); z-index: 10; }
+        
+        /* Desain Kotak Bintang */
+        .box.has-star { background-color: #fff3b0; color: transparent; box-shadow: inset 0 -4px 0 rgba(255, 183, 3, 0.4); animation: pop 0.3s ease-in-out; }
+        .box.has-star::before { content: "⭐"; font-size: 26px; }
+        
+        /* Desain Kotak Penalti (Perilaku Buruk) */
+        .box.is-penalty { background-color: #ffccd5; color: #b7094c; border: 1px solid #ffb3c1; box-shadow: inset 0 -4px 0 rgba(183, 9, 76, 0.2); }
+        .box.is-penalty.has-star::before { content: "⭐"; } /* Jika kotak penalti akhirnya dapet bintang */
 
-        .status-sync { font-size: 12px; color: #999; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        /* Desain Tooltip Keterangan saat Hover */
+        .box .tooltip {
+            visibility: hidden; width: 160px; background-color: #333; color: #fff; text-align: center;
+            border-radius: 8px; padding: 8px; position: absolute; z-index: 99; bottom: 125%; left: 50%;
+            transform: translateX(-50%); opacity: 0; transition: opacity 0.2s; font-size: 11px; font-weight: normal;
+            line-height: 1.4; box-shadow: 0 4px 15px rgba(0,0,0,0.25); pointer-events: none;
+        }
+        .box .tooltip::after {
+            content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+            border-width: 5px; border-style: solid; border-color: #333 transparent transparent transparent;
+        }
+        .box:hover .tooltip { visibility: visible; opacity: 1; }
+
+        .status-sync { font-size: 12px; color: #999; margin-top: 25px; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .status-dot { width: 8px; height: 8px; background-color: #4caf50; border-radius: 50%; }
     </style>
 </head>
@@ -151,31 +138,27 @@
     </div>
 
     <div class="control-panel">
-        <button class="btn-add" onclick="addBox()">⚠️ Perilaku Buruk (+ Kotak)</button>
+        <button class="btn-add" onclick="addPenaltyBox()">⚠️ Perilaku Buruk (+ Kotak)</button>
         <button class="btn-reset" onclick="resetBoard()">🔄 Reset Papan</button>
     </div>
 
     <div class="grid-container" id="grid"></div>
-
-    <div class="history-section" id="history-panel" style="display: none;">
-        <h3>📌 Catatan Perilaku Kurang Baik:</h3>
-        <ul class="history-list" id="history-list"></ul>
-    </div>
     
-    <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Gratis & Sinkron)</div>
+    <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Hover kotak untuk lihat catatan)</div>
 </div>
 
 <script>
+    // MASUKKAN URL FIREBASE PRIBADI ANDA DI SINI
     const ID_KUNCI_ANDA = "papan_anak_adam_2026"; 
     const API_URL = `https://bintang-adam-default-rtdb.asia-southeast1.firebasedatabase.app/${ID_KUNCI_ANDA}.json`;
 
     const DEFAULT_BOXES = 30;
+    
+    // Struktur data baru: boxes sekarang berisi array objek [{star: false, penalty: false, note: ""}]
     let boardState = { 
         nama: "", 
         keinginan: "", 
-        totalBoxes: DEFAULT_BOXES, 
-        stars: [],
-        catatanBuruk: [] // Menyimpan riwayat perilaku buruk
+        boxes: [] 
     };
 
     window.onload = function() {
@@ -183,14 +166,23 @@
         setInterval(loadDataFromServer, 3000); 
     };
 
+    function initDefaultBoxes() {
+        let arr = [];
+        for(let i=0; i<DEFAULT_BOXES; i++) {
+            arr.push({ star: false, penalty: false, note: "" });
+        }
+        return arr;
+    }
+
     function loadDataFromServer() {
         fetch(API_URL)
         .then(response => response.json())
         .then(data => {
             if (data) {
                 boardState = data;
-                if(!boardState.stars) boardState.stars = [];
-                if(!boardState.catatanBuruk) boardState.catatanBuruk = [];
+                if(!boardState.boxes || boardState.boxes.length === 0) {
+                    boardState.boxes = initDefaultBoxes();
+                }
                 
                 if (document.activeElement !== document.getElementById('input-nama')) document.getElementById('input-nama').value = boardState.nama || "";
                 if (document.activeElement !== document.getElementById('input-keinginan')) document.getElementById('input-keinginan').value = boardState.keinginan || "";
@@ -198,7 +190,10 @@
                 document.getElementById('display-nama').innerText = boardState.nama ? `Papan Evaluasi ${boardState.nama}` : "Papan Evaluasi Perilaku";
                 document.getElementById('display-keinginan').innerText = boardState.keinginan ? `Target Hadiah: ${boardState.keinginan}` : "Target Hadiah: Belum ditentukan";
                 renderBoard();
-                renderHistory();
+            } else {
+                // Jika database kosong sama sekali
+                boardState.boxes = initDefaultBoxes();
+                renderBoard();
             }
         }).catch(err => console.log("Menghubungkan ke server..."));
     }
@@ -206,53 +201,82 @@
     function renderBoard() {
         const grid = document.getElementById('grid');
         grid.innerHTML = '';
-        for (let i = 0; i < boardState.totalBoxes; i++) {
+        
+        let starCount = 0;
+
+        boardState.boxes.forEach((boxData, i) => {
             const box = document.createElement('div');
             box.className = 'box';
-            if (boardState.stars.includes(i)) box.classList.add('has-star');
+            box.innerText = i + 1; // Menampilkan nomor urut kotak dasar
+
+            // Cek Status Kotak
+            if (boxData.star) {
+                box.classList.add('has-star');
+                starCount++;
+            }
+            if (boxData.penalty) {
+                box.classList.add('is-penalty');
+            }
+
+            // Gabungkan teks keterangan bawaan jika ada info penalti maupun bintang
+            let infoText = boxData.note ? boxData.note : "Kotak kosong (Belum ada catatan)";
+            
+            // Tambahkan komponen tooltip html ke dalam kotak
+            const tooltip = document.createElement('span');
+            tooltip.className = 'tooltip';
+            tooltip.innerText = infoText;
+            box.appendChild(tooltip);
+
             box.onclick = () => toggleStar(i);
             grid.appendChild(box);
-        }
-        document.getElementById('total-boxes').innerText = boardState.totalBoxes;
-        document.getElementById('total-stars').innerText = boardState.stars.length;
+        });
+
+        document.getElementById('total-boxes').innerText = boardState.boxes.length;
+        document.getElementById('total-stars').innerText = starCount;
     }
 
-    // Fungsi menampilkan riwayat teks perilaku buruk
-    function renderHistory() {
-        const panel = document.getElementById('history-panel');
-        const list = document.getElementById('history-list');
-        list.innerHTML = '';
-
-        if (boardState.catatanBuruk && boardState.catatanBuruk.length > 0) {
-            panel.style.display = 'block';
-            boardState.catatanBuruk.forEach((item, index) => {
-                const li = document.createElement('li');
-                li.innerHTML = `<span>[Ke-${index+1}]</span> ${item}`;
-                list.appendChild(li);
-            });
-        } else {
-            panel.style.display = 'none';
-        }
-    }
-
+    // Fungsi klik kotak untuk memberikan bintang beserta alasannya
     function toggleStar(index) {
-        const starIndex = boardState.stars.indexOf(index);
-        if (starIndex === -1) boardState.stars.push(index);
-        else boardState.stars.splice(starIndex, 1);
+        const currentBox = boardState.boxes[index];
+        
+        if (!currentBox.star) {
+            // Jika mau kasih bintang, minta input alasan baiknya apa
+            const alasanBaik = prompt(`Berikan bintang pada Kotak ${index+1}. Apa perilaku baik yang dilakukan anak?`);
+            if (alasanBaik === null) return; 
+            
+            currentBox.star = true;
+            let catatanAwal = currentBox.penalty ? `[Penalti] ` : "";
+            currentBox.note = alasanBaik.trim() !== "" ? `${catatanAwal}⭐ Berkelakuan baik: "${alasanBaik.trim()}"` : "⭐ Diberi bintang";
+        } else {
+            // Jika bintang dihapus kembali, bersihkan atau kembalikan ke status awal penalti jika ada
+            if(confirm("Hapus bintang dari kotak ini?")) {
+                currentBox.star = false;
+                if(currentBox.penalty) {
+                    currentBox.note = currentBox.note.replace(/⭐.*/, "(Bintang dihapus)");
+                } else {
+                    currentBox.note = "";
+                }
+            } else {
+                return;
+            }
+        }
         saveDataToServer();
     }
 
-    // Fungsi tambah kotak yang dimodifikasi dengan input alasan perilaku buruk
-    function addBox() {
-        const alasan = prompt("Apa perilaku kurang baik yang dilakukan anak hari ini?");
-        if (alasan === null) return; // Jika klik batal, batalkan proses
+    // Fungsi tambah kotak baru khusus penalti perilaku buruk beserta alasannya
+    function addPenaltyBox() {
+        const alasanBuruk = prompt("Apa perilaku kurang baik yang dilakukan anak sehingga kotak ditambahkan?");
+        if (alasanBuruk === null) return; 
         
-        const teksCatatan = alasan.trim() !== "" ? alasan.trim() : "Perilaku kurang baik";
+        const teksCatatan = alasanBuruk.trim() !== "" ? `⚠️ Perilaku kurang baik: "${alasanBuruk.trim()}"` : "⚠️ Ditambahkan karena perilaku kurang baik";
         
-        if(!boardState.catatanBuruk) boardState.catatanBuruk = [];
-        boardState.catatanBuruk.push(teksCatatan);
+        // Tambahkan objek kotak baru ke dalam struktur data
+        boardState.boxes.push({
+            star: false,
+            penalty: true,
+            note: teksCatatan
+        });
         
-        boardState.totalBoxes++;
         saveDataToServer();
     }
 
@@ -263,20 +287,16 @@
     }
 
     function resetBoard() {
-        if (confirm('Reset papan kembali ke 30 kotak kosong dan menghapus semua catatan perilaku?')) {
-            boardState.totalBoxes = DEFAULT_BOXES; 
-            boardState.stars = []; 
-            boardState.catatanBuruk = [];
+        if (confirm('Reset papan kembali ke 30 kotak kosong semula? Semua riwayat di kotak akan dihapus.')) {
+            boardState.boxes = initDefaultBoxes();
             saveDataToServer();
         }
     }
 
     function saveDataToServer() {
         fetch(API_URL, { method: 'PUT', body: JSON.stringify(boardState) })
-        .then(() => {
-            renderBoard();
-            renderHistory();
-        }).catch(error => console.error('Gagal menyimpan:', error));
+        .then(() => renderBoard())
+        .catch(error => console.error('Gagal menyimpan:', error));
     }
 </script>
 </body>
