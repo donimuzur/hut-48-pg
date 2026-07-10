@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Papan Evaluasi Perilaku Anak - GitHub Sync</title>
+    <title>Papan Evaluasi Perilaku Anak</title>
     <style>
         :root {
             --primary-color: #4a57a0;
@@ -121,39 +121,39 @@
     </div>
 
     <div class="grid-container" id="grid"></div>
-    <div class="status-sync"><div class="status-dot"></div> Terhubung via Cloud Storage (GitHub Compatible)</div>
+    <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Gratis & Sinkron)</div>
 </div>
 
 <script>
-    // GANTI 'papan_evaluasi_unik_anda' dengan teks acak bebas agar tidak tertukar dengan orang lain
-    const BUCKET_KEY = "papan_evaluasi_anak_adam_sepatu_roda"; 
-    const API_URL = `https://kvdb.io/MN877S76TfG98XvA6Wp7qB/${BUCKET_KEY}`;
-
+    // GANTI Teks "anak_adam" di bawah ini dengan nama unik lain bebas agar tidak bentrok dengan orang lain
+    const ID_KUNCI_ANDA = "papan_anak_adam_2026"; 
+    
+    const API_URL = 'https://console.firebase.google.com/u/0/project/bintang-adam/database/bintang-adam-default-rtdb/data/~2F'
+    
     const DEFAULT_BOXES = 30;
     let boardState = { nama: "", keinginan: "", totalBoxes: DEFAULT_BOXES, stars: [] };
 
     window.onload = function() {
         loadDataFromServer();
-        setInterval(loadDataFromServer, 3000); // Polling sinkronisasi otomatis tiap 3 detik
+        setInterval(loadDataFromServer, 3000); // Otomatis cek data baru setiap 3 detik (Sinkron HP-Laptop)
     };
 
     function loadDataFromServer() {
         fetch(API_URL)
-        .then(response => {
-            if (!response.ok) return null;
-            return response.json();
-        })
+        .then(response => response.json())
         .then(data => {
             if (data) {
                 boardState = data;
                 if(!boardState.stars) boardState.stars = [];
+                
                 if (document.activeElement !== document.getElementById('input-nama')) document.getElementById('input-nama').value = boardState.nama || "";
                 if (document.activeElement !== document.getElementById('input-keinginan')) document.getElementById('input-keinginan').value = boardState.keinginan || "";
+                
                 document.getElementById('display-nama').innerText = boardState.nama ? `Papan Evaluasi ${boardState.nama}` : "Papan Evaluasi Perilaku";
                 document.getElementById('display-keinginan').innerText = boardState.keinginan ? `Target Hadiah: ${boardState.keinginan}` : "Target Hadiah: Belum ditentukan";
                 renderBoard();
             }
-        }).catch(err => console.log("Inisialisasi data baru..."));
+        }).catch(err => console.log("Menghubungkan ke server..."));
     }
 
     function renderBoard() {
@@ -190,8 +190,8 @@
     }
 
     function saveDataToServer() {
-        fetch(API_URL, { method: 'POST', body: JSON.stringify(boardState) })
-        .then(() => renderBoard()).catch(error => console.error('Gagal sinkronisasi:', error));
+        fetch(API_URL, { method: 'PUT', body: JSON.stringify(boardState) })
+        .then(() => renderBoard()).catch(error => console.error('Gagal menyimpan:', error));
     }
 </script>
 </body>
