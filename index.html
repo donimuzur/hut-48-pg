@@ -1,191 +1,263 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HUT 48 Polowijo - Touchscreen</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papan Evaluasi Perilaku Anak</title>
+    <style>
+        :root {
+            --primary-color: #4cc9f0;
+            --success-color: #4caf50;
+            --danger-color: #f44336;
+            --bg-color: #f0f4f8;
+            --card-color: #ffffff;
+        }
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
 
-<style>
-body {
-    margin:0;
-    font-family: 'Segoe UI', sans-serif;
-    background:black;
-    overflow:hidden;
-    color:white;
-}
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
 
-/* BACKGROUND */
-.bg {
-    position:fixed;
-    width:100%;
-    height:100%;
-    background:url('background.webp') center/cover no-repeat;
-    filter:brightness(0.6);
-}
+        h1 {
+            color: #3a0ca3;
+            margin-bottom: 5px;
+        }
 
-/* SCREEN */
-.screen {
-    position:absolute;
-    width:100%;
-    height:100%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    flex-direction:column;
-    text-align:center;
-}
+        p.subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
 
-/* LOGO */
-.logo {
-    width:300px;
-    margin-bottom:20px;
-    animation: float 4s ease-in-out infinite;
-}
+        /* Bagian Kontrol / Tombol */
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
 
-@keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-15px); }
-    100% { transform: translateY(0px); }
-}
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
 
-/* BUTTON */
-.btn {
-    padding:20px 40px;
-    margin:10px;
-    font-size:22px;
-    border-radius:15px;
-    border:none;
-    cursor:pointer;
-    width:300px;
-    transition:0.3s;
-}
+        button:active {
+            transform: scale(0.95);
+        }
 
-.btn:hover {
-    transform:scale(1.05);
-}
+        .btn-add {
+            background-color: var(--danger-color);
+            color: white;
+        }
 
-.blue { background:#1e90ff; }
-.green { background:#2ecc71; }
-.orange { background:#ff7f00; }
+        .btn-add:hover {
+            background-color: #d32f2f;
+        }
 
-/* PANEL */
-.panel {
-    position:absolute;
-    width:100%;
-    height:100%;
-    background:rgba(0,0,0,0.85);
-    display:none;
-    justify-content:center;
-    align-items:center;
-    flex-direction:column;
-    padding:40px;
-}
+        .btn-reset {
+            background-color: #7209b7;
+            color: white;
+        }
 
-/* BACK BUTTON */
-.back {
-    position:absolute;
-    top:20px;
-    left:20px;
-    font-size:20px;
-    padding:10px 20px;
-    background:white;
-    color:black;
-    border:none;
-    border-radius:10px;
-}
+        .btn-reset:hover {
+            background-color: #560bad;
+        }
 
-/* IDLE */
-.idle {
-    position:absolute;
-    bottom:10px;
-    right:20px;
-    font-size:14px;
-    opacity:0.5;
-}
-</style>
+        /* Ringkasan Skor */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .stat-item span {
+            font-size: 20px;
+            color: #3a0ca3;
+            display: block;
+        }
+
+        /* Grid Kotak */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+            padding: 10px;
+        }
+
+        .box {
+            aspect-ratio: 1;
+            background: #e0e1dd;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            user-select: none;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.1);
+        }
+
+        .box:hover {
+            transform: translateY(-3px);
+        }
+
+        /* State ketika kotak dapat bintang */
+        .box.has-star {
+            background: #fff3b0;
+            animation: pop 0.3s ease-in-out;
+        }
+
+        .box.has-star::before {
+            content: "⭐";
+        }
+
+        /* Animasi saat bintang muncul */
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
 </head>
-
 <body>
 
-<div class="bg"></div>
+<div class="container">
+    <h1>Papan Evaluasi Perilaku</h1>
+    <p class="subtitle">Klik kotak saat berbuat baik untuk memberi bintang. Tambah kotak jika berbuat kurang baik.</p>
 
-<!-- HOME -->
-<div class="screen" id="home">
-    <img src="logo transparent.webp" class="logo">
+    <div class="stats">
+        <div class="stat-item">Total Kotak<span id="total-boxes">30</span></div>
+        <div class="stat-item">Bintang Diraih<span id="total-stars">0</span></div>
+    </div>
 
-    <h1>48 Tahun</h1>
-    <h2>PT Polowijo Gosari</h2>
+    <div class="control-panel">
+        <button class="btn-add" onclick="addBox()">⚠️ Tambah Kotak (Perilaku Buruk)</button>
+        <button class="btn-reset" onclick="resetBoard()">🔄 Reset Ulang</button>
+    </div>
 
-    <button class="btn blue" onclick="openPanel('industri')">🔵 Industri</button>
-    <button class="btn green" onclick="openPanel('pertanian')">🟢 Pertanian</button>
-    <button class="btn orange" onclick="openPanel('sda')">🟠 SDA</button>
-
-    <div class="idle">Sentuh layar untuk mulai</div>
-</div>
-
-<!-- PANEL -->
-<div class="panel" id="panel">
-    <button class="back" onclick="goHome()">← Kembali</button>
-    <h1 id="title"></h1>
-    <p id="desc" style="max-width:700px; font-size:20px;"></p>
+    <div class="grid-container" id="grid">
+        </div>
 </div>
 
 <script>
+    // Konfigurasi Awal
+    const DEFAULT_BOXES = 30;
+    let boardState = {
+        totalBoxes: DEFAULT_BOXES,
+        stars: [] // Menyimpan index kotak yang memiliki bintang
+    };
 
-/* PANEL CONTENT */
-function openPanel(type) {
-    let title = "";
-    let desc = "";
+    // Inisialisasi Aplikasi saat Load Halaman
+    window.onload = function() {
+        loadData();
+        renderBoard();
+    };
 
-    if(type === "industri") {
-        title = "Industri";
-        desc = "Melambangkan profesionalisme, kekuatan produksi, dan teknologi modern perusahaan.";
+    // Fungsi untuk menampilkan papan kotak
+    function renderBoard() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = ''; // Kosongkan grid terlebih dahulu
+
+        for (let i = 0; i < boardState.totalBoxes; i++) {
+            const box = document.createElement('div');
+            box.className = 'box';
+            
+            // Cek apakah kotak ini memiliki bintang
+            if (boardState.stars.includes(i)) {
+                box.classList.add('has-star');
+            }
+
+            // Event saat kotak diklik
+            box.onclick = () => toggleStar(i);
+            
+            grid.appendChild(box);
+        }
+
+        // Update teks statistik
+        document.getElementById('total-boxes').innerText = boardState.totalBoxes;
+        document.getElementById('total-stars').innerText = boardState.stars.length;
     }
-    if(type === "pertanian") {
-        title = "Pertanian";
-        desc = "Melambangkan pertumbuhan, kesuburan, dan akar agribisnis Polowijo.";
+
+    // Fungsi untuk memunculkan / menghilangkan bintang
+    function toggleStar(index) {
+        const starIndex = boardState.stars.indexOf(index);
+        
+        if (starIndex === -1) {
+            // Jika belum ada bintang, tambahkan
+            boardState.stars.push(index);
+        } else {
+            // Jika sudah ada bintang, hapus (bisa untuk koreksi jika salah klik)
+            boardState.stars.splice(starIndex, 1);
+        }
+        
+        saveData();
+        renderBoard();
     }
-    if(type === "sda") {
-        title = "Sumber Daya Alam";
-        desc = "Melambangkan sumber daya alam dan semangat pertumbuhan berkelanjutan.";
+
+    // Fungsi menambah kotak baru (Hukuman / Perilaku Buruk)
+    function addBox() {
+        boardState.totalBoxes++;
+        saveData();
+        renderBoard();
     }
 
-    document.getElementById("title").innerText = title;
-    document.getElementById("desc").innerText = desc;
+    // Fungsi untuk mereset papan ke setelan awal
+    function resetBoard() {
+        if (confirm('Apakah Anda yakin ingin mengulang dari awal (30 kotak kosong)?')) {
+            boardState = {
+                totalBoxes: DEFAULT_BOXES,
+                stars: []
+            };
+            saveData();
+            renderBoard();
+        }
+    }
 
-    document.getElementById("panel").style.display = "flex";
+    // Fungsi Menyimpan Data ke Browser (Local Storage)
+    function saveData() {
+        localStorage.setItem('evaluasiAnakData', JSON.stringify(boardState));
+    }
 
-    gsap.from("#panel", {opacity:0, duration:0.5});
-}
-
-/* BACK */
-function goHome() {
-    document.getElementById("panel").style.display = "none";
-}
-
-/* IDLE TIMER (AUTO RESET) */
-let timer;
-
-function resetTimer() {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-        goHome();
-    }, 20000); // 20 detik idle
-}
-
-document.addEventListener("touchstart", resetTimer);
-document.addEventListener("click", resetTimer);
-
-resetTimer();
-
-/* LOGO ANIMATION */
-gsap.from(".logo", {
-    scale:0.5,
-    opacity:0,
-    duration:1.5
-});
+    // Fungsi Mengambil Data dari Browser
+    function loadData() {
+        const savedData = localStorage.getItem('evaluasiAnakData');
+        if (savedData) {
+            boardState = JSON.parse(savedData);
+        }
+    }
 </script>
 
 </body>
