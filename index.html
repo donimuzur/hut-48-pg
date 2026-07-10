@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Papan Evaluasi Perilaku Anak</title>
+    <title>Papan Evaluasi Perilaku Anak - GitHub Sync</title>
     <style>
         :root {
-            --primary-color: #4cc9f0;
+            --primary-color: #4a57a0;
             --success-color: #4caf50;
             --danger-color: #f44336;
-            --bg-color: #f0f4f8;
+            --bg-color: #f4f6f9;
             --card-color: #ffffff;
         }
-
+        * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
@@ -23,140 +23,92 @@
             align-items: center;
             color: #333;
         }
-
         .container {
-            max-width: 800px;
+            max-width: 700px;
             width: 100%;
             background: var(--card-color);
-            padding: 25px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
             text-align: center;
         }
-
-        h1 {
-            color: #3a0ca3;
-            margin-bottom: 5px;
-        }
-
-        p.subtitle {
-            color: #666;
+        .profile-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 16px;
             margin-bottom: 25px;
+            border: 1px solid #eef2f5;
         }
-
-        /* Bagian Kontrol / Tombol */
-        .control-panel {
+        .input-group {
             display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            text-align: left;
         }
-
-        button {
-            padding: 12px 24px;
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+        }
+        .profile-section input {
+            padding: 12px 16px;
+            font-size: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            width: 100%;
+        }
+        .profile-section input:focus { border-color: var(--primary-color); }
+        h1 { color: var(--primary-color); margin: 15px 0 5px 0; font-size: 26px; }
+        .reward-target {
             font-size: 16px;
             font-weight: bold;
-            border: none;
+            color: #ffffff;
+            background: #2b2d42;
+            display: inline-block;
+            padding: 10px 24px;
             border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        .btn-add {
-            background-color: var(--danger-color);
-            color: white;
-        }
-
-        .btn-add:hover {
-            background-color: #d32f2f;
-        }
-
-        .btn-reset {
-            background-color: #7209b7;
-            color: white;
-        }
-
-        .btn-reset:hover {
-            background-color: #560bad;
-        }
-
-        /* Ringkasan Skor */
-        .stats {
-            display: flex;
-            justify-content: space-around;
             margin-bottom: 25px;
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 12px;
         }
-
-        .stat-item {
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .stat-item span {
-            font-size: 20px;
-            color: #3a0ca3;
-            display: block;
-        }
-
-        /* Grid Kotak */
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-            gap: 15px;
-            margin-top: 10px;
-            padding: 10px;
-        }
-
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .stat-item { background: #f1f3f9; padding: 15px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #666; }
+        .stat-item span { font-size: 26px; color: var(--primary-color); display: block; margin-top: 5px; font-weight: 800; }
+        .control-panel { display: flex; justify-content: center; gap: 12px; margin-bottom: 25px; }
+        button { flex: 1; padding: 14px 20px; font-size: 14px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
+        .btn-add { background-color: var(--danger-color); color: white; }
+        .btn-reset { background-color: #6c757d; color: white; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; padding: 10px 0; }
         .box {
-            aspect-ratio: 1;
-            background: #e0e1dd;
-            border-radius: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 30px;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.3s;
-            user-select: none;
-            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.1);
+            aspect-ratio: 1; background: #dee2e6; border-radius: 10px; display: flex; justify-content: center;
+            align-items: center; font-size: 26px; cursor: pointer; transition: all 0.2s; user-select: none;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
         }
-
-        .box:hover {
-            transform: translateY(-3px);
-        }
-
-        /* State ketika kotak dapat bintang */
-        .box.has-star {
-            background: #fff3b0;
-            animation: pop 0.3s ease-in-out;
-        }
-
-        .box.has-star::before {
-            content: "⭐";
-        }
-
-        /* Animasi saat bintang muncul */
-        @keyframes pop {
-            0% { transform: scale(0.8); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
+        .box:hover { transform: translateY(-2px); }
+        .box.has-star { background-color: #fff3b0; box-shadow: inset 0 -4px 0 rgba(255, 183, 3, 0.4); animation: pop 0.3s ease-in-out; }
+        .box.has-star::before { content: "⭐"; }
+        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .status-sync { font-size: 12px; color: #999; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .status-dot { width: 8px; height: 8px; background-color: #4caf50; border-radius: 50%; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Papan Evaluasi Perilaku</h1>
-    <p class="subtitle">Klik kotak saat berbuat baik untuk memberi bintang. Tambah kotak jika berbuat kurang baik.</p>
+    <div class="profile-section">
+        <div class="input-group">
+            <label>Nama Anak</label>
+            <input type="text" id="input-nama" placeholder="Masukkan nama anak..." onchange="updateProfile()">
+        </div>
+        <div class="input-group">
+            <label>Target Hadiah / Keinginan</label>
+            <input type="text" id="input-keinginan" placeholder="Contoh: Beli Sepeda Baru..." onchange="updateProfile()">
+        </div>
+    </div>
+
+    <h1 id="display-nama">Papan Evaluasi Perilaku</h1>
+    <div class="reward-target" id="display-keinginan">Target Hadiah: Belum ditentukan</div>
 
     <div class="stats">
         <div class="stat-item">Total Kotak<span id="total-boxes">30</span></div>
@@ -164,101 +116,83 @@
     </div>
 
     <div class="control-panel">
-        <button class="btn-add" onclick="addBox()">⚠️ Tambah Kotak (Perilaku Buruk)</button>
-        <button class="btn-reset" onclick="resetBoard()">🔄 Reset Ulang</button>
+        <button class="btn-add" onclick="addBox()">⚠️ Perilaku Buruk (+ Kotak)</button>
+        <button class="btn-reset" onclick="resetBoard()">🔄 Reset Papan</button>
     </div>
 
-    <div class="grid-container" id="grid">
-        </div>
+    <div class="grid-container" id="grid"></div>
+    <div class="status-sync"><div class="status-dot"></div> Terhubung via Cloud Storage (GitHub Compatible)</div>
 </div>
 
 <script>
-    // Konfigurasi Awal
+    // GANTI 'papan_evaluasi_unik_anda' dengan teks acak bebas agar tidak tertukar dengan orang lain
+    const BUCKET_KEY = "papan_evaluasi_anak_adam_sepatu_roda"; 
+    const API_URL = `https://kvdb.io/MN877S76TfG98XvA6Wp7qB/${BUCKET_KEY}`;
+
     const DEFAULT_BOXES = 30;
-    let boardState = {
-        totalBoxes: DEFAULT_BOXES,
-        stars: [] // Menyimpan index kotak yang memiliki bintang
-    };
+    let boardState = { nama: "", keinginan: "", totalBoxes: DEFAULT_BOXES, stars: [] };
 
-    // Inisialisasi Aplikasi saat Load Halaman
     window.onload = function() {
-        loadData();
-        renderBoard();
+        loadDataFromServer();
+        setInterval(loadDataFromServer, 3000); // Polling sinkronisasi otomatis tiap 3 detik
     };
 
-    // Fungsi untuk menampilkan papan kotak
+    function loadDataFromServer() {
+        fetch(API_URL)
+        .then(response => {
+            if (!response.ok) return null;
+            return response.json();
+        })
+        .then(data => {
+            if (data) {
+                boardState = data;
+                if(!boardState.stars) boardState.stars = [];
+                if (document.activeElement !== document.getElementById('input-nama')) document.getElementById('input-nama').value = boardState.nama || "";
+                if (document.activeElement !== document.getElementById('input-keinginan')) document.getElementById('input-keinginan').value = boardState.keinginan || "";
+                document.getElementById('display-nama').innerText = boardState.nama ? `Papan Evaluasi ${boardState.nama}` : "Papan Evaluasi Perilaku";
+                document.getElementById('display-keinginan').innerText = boardState.keinginan ? `Target Hadiah: ${boardState.keinginan}` : "Target Hadiah: Belum ditentukan";
+                renderBoard();
+            }
+        }).catch(err => console.log("Inisialisasi data baru..."));
+    }
+
     function renderBoard() {
         const grid = document.getElementById('grid');
-        grid.innerHTML = ''; // Kosongkan grid terlebih dahulu
-
+        grid.innerHTML = '';
         for (let i = 0; i < boardState.totalBoxes; i++) {
             const box = document.createElement('div');
             box.className = 'box';
-            
-            // Cek apakah kotak ini memiliki bintang
-            if (boardState.stars.includes(i)) {
-                box.classList.add('has-star');
-            }
-
-            // Event saat kotak diklik
+            if (boardState.stars.includes(i)) box.classList.add('has-star');
             box.onclick = () => toggleStar(i);
-            
             grid.appendChild(box);
         }
-
-        // Update teks statistik
         document.getElementById('total-boxes').innerText = boardState.totalBoxes;
         document.getElementById('total-stars').innerText = boardState.stars.length;
     }
 
-    // Fungsi untuk memunculkan / menghilangkan bintang
     function toggleStar(index) {
         const starIndex = boardState.stars.indexOf(index);
-        
-        if (starIndex === -1) {
-            // Jika belum ada bintang, tambahkan
-            boardState.stars.push(index);
-        } else {
-            // Jika sudah ada bintang, hapus (bisa untuk koreksi jika salah klik)
-            boardState.stars.splice(starIndex, 1);
-        }
-        
-        saveData();
-        renderBoard();
+        if (starIndex === -1) boardState.stars.push(index);
+        else boardState.stars.splice(starIndex, 1);
+        saveDataToServer();
     }
 
-    // Fungsi menambah kotak baru (Hukuman / Perilaku Buruk)
-    function addBox() {
-        boardState.totalBoxes++;
-        saveData();
-        renderBoard();
+    function addBox() { boardState.totalBoxes++; saveDataToServer(); }
+    function updateProfile() {
+        boardState.nama = document.getElementById('input-nama').value;
+        boardState.keinginan = document.getElementById('input-keinginan').value;
+        saveDataToServer();
     }
-
-    // Fungsi untuk mereset papan ke setelan awal
     function resetBoard() {
-        if (confirm('Apakah Anda yakin ingin mengulang dari awal (30 kotak kosong)?')) {
-            boardState = {
-                totalBoxes: DEFAULT_BOXES,
-                stars: []
-            };
-            saveData();
-            renderBoard();
+        if (confirm('Reset papan kembali ke 30 kotak kosong?')) {
+            boardState.totalBoxes = DEFAULT_BOXES; boardState.stars = []; saveDataToServer();
         }
     }
 
-    // Fungsi Menyimpan Data ke Browser (Local Storage)
-    function saveData() {
-        localStorage.setItem('evaluasiAnakData', JSON.stringify(boardState));
-    }
-
-    // Fungsi Mengambil Data dari Browser
-    function loadData() {
-        const savedData = localStorage.getItem('evaluasiAnakData');
-        if (savedData) {
-            boardState = JSON.parse(savedData);
-        }
+    function saveDataToServer() {
+        fetch(API_URL, { method: 'POST', body: JSON.stringify(boardState) })
+        .then(() => renderBoard()).catch(error => console.error('Gagal sinkronisasi:', error));
     }
 </script>
-
 </body>
 </html>
