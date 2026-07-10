@@ -89,6 +89,41 @@
         .box.has-star { background-color: #fff3b0; box-shadow: inset 0 -4px 0 rgba(255, 183, 3, 0.4); animation: pop 0.3s ease-in-out; }
         .box.has-star::before { content: "⭐"; }
         @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        
+        /* Gaya baru untuk Riwayat Catatan */
+        .history-section {
+            margin-top: 30px;
+            background: #fff0f0;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #ffcccc;
+            text-align: left;
+        }
+        .history-section h3 {
+            margin-top: 0;
+            color: var(--danger-color);
+            font-size: 16px;
+            border-bottom: 2px solid #ffcccc;
+            padding-bottom: 5px;
+        }
+        .history-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .history-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #ffdddd;
+            font-size: 14px;
+            color: #555;
+        }
+        .history-list li span {
+            font-weight: bold;
+            color: var(--danger-color);
+        }
+
         .status-sync { font-size: 12px; color: #999; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .status-dot { width: 8px; height: 8px; background-color: #4caf50; border-radius: 50%; }
     </style>
@@ -121,20 +156,34 @@
     </div>
 
     <div class="grid-container" id="grid"></div>
+
+    <div class="history-section" id="history-panel" style="display: none;">
+        <h3>📌 Catatan Perilaku Kurang Baik:</h3>
+        <ul class="history-list" id="history-list"></ul>
+    </div>
+    
     <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Gratis & Sinkron)</div>
 </div>
 
 <script>
-    // GANTI Teks "anak_adam" di bawah ini dengan nama unik lain bebas agar tidak bentrok dengan orang lain
+    // MASUKKAN URL FIREBASE PRIBADI ANDA DI SINI
+    const URL_FIREBASE_SAYA = "https://papan-evaluasi-default-rtdb.asia-southeast1.firebasedatabase.app/";
     const ID_KUNCI_ANDA = "papan_anak_adam_2026"; 
-    const API_URL = `https://bintang-adam-default-rtdb.asia-southeast1.firebasedatabase.app/${ID_KUNCI_ANDA}.json`;
     
-        const DEFAULT_BOXES = 30;
-    let boardState = { nama: "", keinginan: "", totalBoxes: DEFAULT_BOXES, stars: [] };
+    const API_URL = `${URL_FIREBASE_SAYA}papan/${ID_KUNCI_ANDA}.json`;
+
+    const DEFAULT_BOXES = 30;
+    let boardState = { 
+        nama: "", 
+        keinginan: "", 
+        totalBoxes: DEFAULT_BOXES, 
+        stars: [],
+        catatanBuruk: [] // Menyimpan riwayat perilaku buruk
+    };
 
     window.onload = function() {
         loadDataFromServer();
-        setInterval(loadDataFromServer, 3000); // Otomatis cek data baru setiap 3 detik (Sinkron HP-Laptop)
+        setInterval(loadDataFromServer, 3000); 
     };
 
     function loadDataFromServer() {
@@ -144,6 +193,7 @@
             if (data) {
                 boardState = data;
                 if(!boardState.stars) boardState.stars = [];
+                if(!boardState.catatanBuruk) boardState.catatanBuruk = [];
                 
                 if (document.activeElement !== document.getElementById('input-nama')) document.getElementById('input-nama').value = boardState.nama || "";
                 if (document.activeElement !== document.getElementById('input-keinginan')) document.getElementById('input-keinginan').value = boardState.keinginan || "";
@@ -151,6 +201,7 @@
                 document.getElementById('display-nama').innerText = boardState.nama ? `Papan Evaluasi ${boardState.nama}` : "Papan Evaluasi Perilaku";
                 document.getElementById('display-keinginan').innerText = boardState.keinginan ? `Target Hadiah: ${boardState.keinginan}` : "Target Hadiah: Belum ditentukan";
                 renderBoard();
+                renderHistory();
             }
         }).catch(err => console.log("Menghubungkan ke server..."));
     }
@@ -169,6 +220,24 @@
         document.getElementById('total-stars').innerText = boardState.stars.length;
     }
 
+    // Fungsi menampilkan riwayat teks perilaku buruk
+    function renderHistory() {
+        const panel = document.getElementById('history-panel');
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+
+        if (boardState.catatanBuruk && boardState.catatanBuruk.length > 0) {
+            panel.style.display = 'block';
+            boardState.catatanBuruk.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>[Ke-${index+1}]</span> ${item}`;
+                list.appendChild(li);
+            });
+        } else {
+            panel.style.display = 'none';
+        }
+    }
+
     function toggleStar(index) {
         const starIndex = boardState.stars.indexOf(index);
         if (starIndex === -1) boardState.stars.push(index);
@@ -176,21 +245,41 @@
         saveDataToServer();
     }
 
-    function addBox() { boardState.totalBoxes++; saveDataToServer(); }
+    // Fungsi tambah kotak yang dimodifikasi dengan input alasan perilaku buruk
+    function addBox() {
+        const alasan = prompt("Apa perilaku kurang baik yang dilakukan anak hari ini?");
+        if (alasan === null) return; // Jika klik batal, batalkan proses
+        
+        const teksCatatan = alasan.trim() !== "" ? alasan.trim() : "Perilaku kurang baik";
+        
+        if(!boardState.catatanBuruk) boardState.catatanBuruk = [];
+        boardState.catatanBuruk.push(teksCatatan);
+        
+        boardState.totalBoxes++;
+        saveDataToServer();
+    }
+
     function updateProfile() {
         boardState.nama = document.getElementById('input-nama').value;
         boardState.keinginan = document.getElementById('input-keinginan').value;
         saveDataToServer();
     }
+
     function resetBoard() {
-        if (confirm('Reset papan kembali ke 30 kotak kosong?')) {
-            boardState.totalBoxes = DEFAULT_BOXES; boardState.stars = []; saveDataToServer();
+        if (confirm('Reset papan kembali ke 30 kotak kosong dan menghapus semua catatan perilaku?')) {
+            boardState.totalBoxes = DEFAULT_BOXES; 
+            boardState.stars = []; 
+            boardState.catatanBuruk = [];
+            saveDataToServer();
         }
     }
 
     function saveDataToServer() {
         fetch(API_URL, { method: 'PUT', body: JSON.stringify(boardState) })
-        .then(() => renderBoard()).catch(error => console.error('Gagal menyimpan:', error));
+        .then(() => {
+            renderBoard();
+            renderHistory();
+        }).catch(error => console.error('Gagal menyimpan:', error));
     }
 </script>
 </body>
