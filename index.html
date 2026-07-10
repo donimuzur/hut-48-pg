@@ -82,7 +82,6 @@
         
         .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 12px; padding: 10px 0; }
         
-        /* Modifikasi Box agar mendukung fitur hover tooltip */
         .box {
             position: relative; aspect-ratio: 1; background: #dee2e6; border-radius: 12px; display: flex; 
             justify-content: center; align-items: center; font-size: 20px; cursor: pointer; transition: all 0.2s; 
@@ -96,18 +95,19 @@
         
         /* Desain Kotak Penalti (Perilaku Buruk) */
         .box.is-penalty { background-color: #ffccd5; color: #b7094c; border: 1px solid #ffb3c1; box-shadow: inset 0 -4px 0 rgba(183, 9, 76, 0.2); }
-        .box.is-penalty.has-star::before { content: "⭐"; } /* Jika kotak penalti akhirnya dapet bintang */
+        .box.is-penalty.has-star { background-color: #ffe8a1; } /* Warna campuran penalti + bintang */
 
-        /* Desain Tooltip Keterangan saat Hover */
+        /* Tooltip Keterangan Multi-line */
         .box .tooltip {
-            visibility: hidden; width: 160px; background-color: #333; color: #fff; text-align: center;
-            border-radius: 8px; padding: 8px; position: absolute; z-index: 99; bottom: 125%; left: 50%;
+            visibility: hidden; width: 200px; background-color: #222; color: #fff; text-align: left;
+            border-radius: 8px; padding: 10px; position: absolute; z-index: 99; bottom: 125%; left: 50%;
             transform: translateX(-50%); opacity: 0; transition: opacity 0.2s; font-size: 11px; font-weight: normal;
-            line-height: 1.4; box-shadow: 0 4px 15px rgba(0,0,0,0.25); pointer-events: none;
+            line-height: 1.5; box-shadow: 0 4px 15px rgba(0,0,0,0.3); pointer-events: none;
+            white-space: pre-line; /* Menjaga baris baru \n tetap teratur */
         }
         .box .tooltip::after {
             content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px;
-            border-width: 5px; border-style: solid; border-color: #333 transparent transparent transparent;
+            border-width: 5px; border-style: solid; border-color: #222 transparent transparent transparent;
         }
         .box:hover .tooltip { visibility: visible; opacity: 1; }
 
@@ -143,8 +143,7 @@
     </div>
 
     <div class="grid-container" id="grid"></div>
-    
-    <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Hover kotak untuk lihat catatan)</div>
+    <div class="status-sync"><div class="status-dot"></div> Tersimpan di Google Firebase (Riwayat ganda aktif)</div>
 </div>
 
 <script>
@@ -153,13 +152,7 @@
     const API_URL = `https://bintang-adam-default-rtdb.asia-southeast1.firebasedatabase.app/${ID_KUNCI_ANDA}.json`;
 
     const DEFAULT_BOXES = 30;
-    
-    // Struktur data baru: boxes sekarang berisi array objek [{star: false, penalty: false, note: ""}]
-    let boardState = { 
-        nama: "", 
-        keinginan: "", 
-        boxes: [] 
-    };
+    let boardState = { nama: "", keinginan: "", boxes: [] };
 
     window.onload = function() {
         loadDataFromServer();
@@ -169,7 +162,7 @@
     function initDefaultBoxes() {
         let arr = [];
         for(let i=0; i<DEFAULT_BOXES; i++) {
-            arr.push({ star: false, penalty: false, note: "" });
+            arr.push({ star: false, penalty: false, noteBuruk: "", noteBaik: "" });
         }
         return arr;
     }
@@ -183,7 +176,6 @@
                 if(!boardState.boxes || boardState.boxes.length === 0) {
                     boardState.boxes = initDefaultBoxes();
                 }
-                
                 if (document.activeElement !== document.getElementById('input-nama')) document.getElementById('input-nama').value = boardState.nama || "";
                 if (document.activeElement !== document.getElementById('input-keinginan')) document.getElementById('input-keinginan').value = boardState.keinginan || "";
                 
@@ -191,7 +183,6 @@
                 document.getElementById('display-keinginan').innerText = boardState.keinginan ? `Target Hadiah: ${boardState.keinginan}` : "Target Hadiah: Belum ditentukan";
                 renderBoard();
             } else {
-                // Jika database kosong sama sekali
                 boardState.boxes = initDefaultBoxes();
                 renderBoard();
             }
@@ -201,27 +192,28 @@
     function renderBoard() {
         const grid = document.getElementById('grid');
         grid.innerHTML = '';
-        
         let starCount = 0;
 
         boardState.boxes.forEach((boxData, i) => {
             const box = document.createElement('div');
             box.className = 'box';
-            box.innerText = i + 1; // Menampilkan nomor urut kotak dasar
+            box.innerText = i + 1;
 
-            // Cek Status Kotak
-            if (boxData.star) {
-                box.classList.add('has-star');
-                starCount++;
-            }
+            if (boxData.star) { box.classList.add('has-star'); starCount++; }
+            if (boxData.penalty) { box.classList.add('is-penalty'); }
+
+            // Menyusun teks riwayat ganda agar tampil rapi saat di-hover
+            let infoText = "";
             if (boxData.penalty) {
-                box.classList.add('is-penalty');
+                infoText += `⚠️ Buruk: ${boxData.noteBuruk || "Kotak penalti"}\n`;
             }
-
-            // Gabungkan teks keterangan bawaan jika ada info penalti maupun bintang
-            let infoText = boxData.note ? boxData.note : "Kotak kosong (Belum ada catatan)";
+            if (boxData.star) {
+                infoText += `⭐ Baik: ${boxData.noteBaik || "Mendapat bintang"}`;
+            }
+            if (!boxData.penalty && !boxData.star) {
+                infoText = "Kotak kosong (Belum ada catatan)";
+            }
             
-            // Tambahkan komponen tooltip html ke dalam kotak
             const tooltip = document.createElement('span');
             tooltip.className = 'tooltip';
             tooltip.innerText = infoText;
@@ -235,27 +227,20 @@
         document.getElementById('total-stars').innerText = starCount;
     }
 
-    // Fungsi klik kotak untuk memberikan bintang beserta alasannya
+    // Fungsi klik kotak untuk menambah/menghapus alasan bintang tanpa merusak alasan penalti
     function toggleStar(index) {
         const currentBox = boardState.boxes[index];
         
         if (!currentBox.star) {
-            // Jika mau kasih bintang, minta input alasan baiknya apa
-            const alasanBaik = prompt(`Berikan bintang pada Kotak ${index+1}. Apa perilaku baik yang dilakukan anak?`);
+            const alasanBaik = prompt(`Kotak ${index+1}. Apa perilaku baik yang dilakukan anak untuk mendapatkan bintang?`);
             if (alasanBaik === null) return; 
             
             currentBox.star = true;
-            let catatanAwal = currentBox.penalty ? `[Penalti] ` : "";
-            currentBox.note = alasanBaik.trim() !== "" ? `${catatanAwal}⭐ Berkelakuan baik: "${alasanBaik.trim()}"` : "⭐ Diberi bintang";
+            currentBox.noteBaik = alasanBaik.trim() !== "" ? `"${alasanBaik.trim()}"` : "Diberi bintang";
         } else {
-            // Jika bintang dihapus kembali, bersihkan atau kembalikan ke status awal penalti jika ada
             if(confirm("Hapus bintang dari kotak ini?")) {
                 currentBox.star = false;
-                if(currentBox.penalty) {
-                    currentBox.note = currentBox.note.replace(/⭐.*/, "(Bintang dihapus)");
-                } else {
-                    currentBox.note = "";
-                }
+                currentBox.noteBaik = ""; // Hanya menghapus catatan bintang
             } else {
                 return;
             }
@@ -263,18 +248,18 @@
         saveDataToServer();
     }
 
-    // Fungsi tambah kotak baru khusus penalti perilaku buruk beserta alasannya
+    // Fungsi menambah kotak penalti baru dengan menyimpan alasan buruk secara terpisah
     function addPenaltyBox() {
         const alasanBuruk = prompt("Apa perilaku kurang baik yang dilakukan anak sehingga kotak ditambahkan?");
         if (alasanBuruk === null) return; 
         
-        const teksCatatan = alasanBuruk.trim() !== "" ? `⚠️ Perilaku kurang baik: "${alasanBuruk.trim()}"` : "⚠️ Ditambahkan karena perilaku kurang baik";
+        const teksCatatan = alasanBuruk.trim() !== "" ? `"${alasanBuruk.trim()}"` : "Ditambahkan karena perilaku kurang baik";
         
-        // Tambahkan objek kotak baru ke dalam struktur data
         boardState.boxes.push({
             star: false,
             penalty: true,
-            note: teksCatatan
+            noteBuruk: teksCatatan,
+            noteBaik: "" // Kosong, nanti bisa diisi jika anak berbuat baik di kotak penalti ini
         });
         
         saveDataToServer();
@@ -287,7 +272,7 @@
     }
 
     function resetBoard() {
-        if (confirm('Reset papan kembali ke 30 kotak kosong semula? Semua riwayat di kotak akan dihapus.')) {
+        if (confirm('Reset seluruh papan kembali ke 30 kotak kosong semula?')) {
             boardState.boxes = initDefaultBoxes();
             saveDataToServer();
         }
